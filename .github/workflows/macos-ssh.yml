@@ -1,0 +1,32 @@
+name: macOS-Runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Runner label"
+        required: false
+        default: "macos-14"
+  push:
+    branches: [ main ]
+
+jobs:
+  ssh:
+    name: macOS SSH session
+    runs-on: ${{ github.event.inputs.runner || 'macos-14' }}
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System info
+        run: |
+          sw_vers
+          uname -m
+          echo "CPU: $(sysctl -n hw.ncpu) cores"
+          echo "RAM: $(( $(sysctl -n hw.memsize) / 1024 / 1024 / 1024 )) GB"
+
+      - name: Start SSH session
+        uses: mxschmitt/action-tmate@v3
+        with:
+          limit-access-to-actor: false
+          detached: false
